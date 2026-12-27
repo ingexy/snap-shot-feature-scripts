@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snapshot Challenge Winners Script</title>
+<style>
+  :root {
+    --bg: #eef0f4;
+    --ink: #1c2230;
+    --muted: #5d6678;
+    --card: #ffffff;
+    --line: #d5d9e2;
+    --highlight: #1f8a8a;
+    --runner: #5a6fa8;
+    --winner: #b8892a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 28px 20px 48px;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    line-height: 1.45;
+  }
+  h1 { margin: 0 0 4px; font-size: 1.5rem; letter-spacing: .01em; }
+  .sub { margin: 0 0 24px; color: var(--muted); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+    max-width: 1800px;
+    margin: 0 auto;
+  }
+  @media (max-width: 1300px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 700px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-top: 6px solid var(--accent);
+    border-radius: 10px;
+    padding: 18px;
+  }
+  .card.highlight { --accent: var(--highlight); }
+  .card.runner { --accent: var(--runner); }
+  .card.winner { --accent: var(--winner); }
+  .card.team { --accent: #a0507a; }
+  .card h2 { margin: 0 0 14px; font-size: 1.1rem; color: var(--accent); }
+  label { display: block; margin: 10px 0 4px; font-size: .85rem; font-weight: 600; }
+  input, select, textarea {
+    width: 100%;
+    padding: 9px 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    background: #fff;
+    color: var(--ink);
+  }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 1px;
+  }
+  textarea {
+    height: 430px;
+    resize: vertical;
+    font-family: "Segoe UI Symbol", "Segoe UI", system-ui, sans-serif;
+    font-size: .88rem;
+    line-height: 1.4;
+    background: #f7f8fb;
+  }
+  .out-label { margin-top: 16px; }
+  button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: var(--accent);
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.done { background: #2f7d4f; }
+</style>
+</head>
+<body>
+
+<h1>Snapshot Challenge Winners Script</h1>
+<p class="sub">Fill in the fields for each level, then copy the text.</p>
+
+<div class="grid" id="grid"></div>
+
+<script>
+(function () {
+  var LEVELS = [
+    { key: "highlight", title: "HIGHLIGHT", heading: "SNAPSHOT CHALLENGE HIGHLIGHT", tagName: "highlight", cls: "highlight" },
+    { key: "runnerup",  title: "RUNNER-UP", heading: "SNAPSHOT CHALLENGE RUNNER-UP", tagName: "runnerup",  cls: "runner" },
+    { key: "winner",    title: "WINNER",    heading: "SNAPSHOT CHALLENGE WINNER",    tagName: "winner",    cls: "winner" },
+    { key: "teammate",  title: "TEAMMATE WINNER", heading: "SNAPSHOT CHALLENGE TEAMMATE WINNER", suffix: " \uD83D\uDCF8", finalTag: "#teammate_snapshot_challenge_", cls: "team" }
+  ];
+
+  var MEMBERSHIPS = [
+    "Photographer", "Member", "VIP Member", "VIP Gold Member",
+    "Platinum Member", "Elite Member", "HOF Member", "Diamond Member"
+  ];
+
+  function clean(name) {
+    return name.replace(/^@+/, "").replace(/\s+/g, "");
+  }
+
+  function buildText(level, v) {
+    var name = clean(v.name);
+    return [
+      "\uD83D\uDCF8 " + level.heading + (level.suffix || ""),
+      "\u30FB\u2500\u2500\u2500\u2500\u2022\u2727\u30FB\u2727\u273C\u2727\u30FB\u2727\u30FB\u2500\u2500\u2500\u2500\u2022",
+      "",
+      "\uD83C\uDFC6 Theme: " + v.theme.trim(),
+      "#snapshot_" + v.tag.trim(),
+      "",
+      v.membership + ": @" + name,
+      "",
+      "\u30FB\u2500\u2500\u2500\u2500\u2022\u2727\u30FB\u2727\u273C\u2727\u30FB\u2727\u30FB\u2500\u2500\u2500\u2500\u2022",
+      "\uA9C1\u0FC7 \uD835\uDC6A\uD835\uDC90\uD835\uDC8F\uD835\uDC88\uD835\uDC93\uD835\uDC82\uD835\uDC95\uD835\uDC96\uD835\uDC8D\uD835\uDC82\uD835\uDC95\uD835\uDC8A\uD835\uDC90\uD835\uDC8F\uD835\uDC94 \u0FC7\uA9C2",
+      ".",
+      "",
+      "Thank you to everyone who participated and shared their creativity with the SNAP Community.",
+      "",
+      "\u2666\uFE0F This winning feature earns you 1 Membership Point towards your SNAP Membership.",
+      ".",
+      "\u2666\uFE0F For membership enquiries:",
+      "vero.co/snap_community_member",
+      ".",
+      "\u2666\uFE0F Discover everything SNAP:",
+      "vero.co/snap_kingdom",
+      ".",
+      "\u2666\uFE0F Connect with our community:",
+      "vero.co/snap_community",
+      ".",
+      "\u2666\uFE0F Explore, learn and develop your photography:",
+      "vero.co/snap_behind_the_lens",
+      ".",
+      "\u2666\uFE0F Join SNAP Community on Facebook:",
+      "www.facebook.com/groups/777973421639268",
+      ".",
+      "#snapshot_challenge #snap_challenge #photochallenge #photographychallenge #verochallenge #vero #verofamily #photographerlife #photographycommunity",
+      "",
+      (level.finalTag || ("#snapshot_challenge_" + level.tagName + "_")) + name,
+      "#snap_featured_" + name,
+      "."
+    ].join("\n");
+  }
+
+  var grid = document.getElementById("grid");
+  var cards = [];
+
+  LEVELS.forEach(function (level) {
+    var id = level.key;
+    var card = document.createElement("section");
+    card.className = "card " + level.cls;
+    card.innerHTML =
+      '<h2>' + level.title + '</h2>' +
+      '<label for="theme-' + id + '">Theme</label>' +
+      '<input type="text" id="theme-' + id + '" autocomplete="off">' +
+      '<label for="tag-' + id + '">Tag (after #snapshot_)</label>' +
+      '<input type="text" id="tag-' + id + '" autocomplete="off">' +
+      '<label for="mem-' + id + '">Membership</label>' +
+      '<select id="mem-' + id + '">' +
+        MEMBERSHIPS.map(function (m) { return '<option>' + m + '</option>'; }).join("") +
+      '</select>' +
+      '<label for="name-' + id + '">Name (without @)</label>' +
+      '<input type="text" id="name-' + id + '" autocomplete="off">' +
+      '<label class="out-label" for="out-' + id + '">Text to copy</label>' +
+      '<textarea id="out-' + id + '"></textarea>' +
+      '<button type="button" id="copy-' + id + '">Copy ' + level.title + ' text</button>';
+    grid.appendChild(card);
+
+    var theme = card.querySelector("#theme-" + id);
+    var tag = card.querySelector("#tag-" + id);
+    var mem = card.querySelector("#mem-" + id);
+    var name = card.querySelector("#name-" + id);
+    var out = card.querySelector("#out-" + id);
+    var btn = card.querySelector("#copy-" + id);
+
+    function render() {
+      out.value = buildText(level, {
+        theme: theme.value, tag: tag.value, membership: mem.value, name: name.value
+      });
+    }
+    [theme, tag, name].forEach(function (el) { el.addEventListener("input", render); });
+    mem.addEventListener("change", render);
+    render();
+    cards.push({ theme: theme, tag: tag, render: render });
+
+    btn.addEventListener("click", function () {
+      var label = "Copy " + level.title + " text";
+      function ok() {
+        btn.textContent = "Copied!";
+        btn.classList.add("done");
+        setTimeout(function () { btn.textContent = label; btn.classList.remove("done"); }, 1600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(out.value).then(ok, fallback);
+      } else { fallback(); }
+      function fallback() {
+        out.focus(); out.select();
+        try { document.execCommand("copy"); ok(); } catch (e) {}
+      }
+    });
+  });
+
+  // Theme and Tag typed in the first script are copied into all the others
+  var first = cards[0];
+  function syncFromFirst() {
+    cards.slice(1).forEach(function (c) {
+      c.theme.value = first.theme.value;
+      c.tag.value = first.tag.value;
+      c.render();
+    });
+  }
+  first.theme.addEventListener("input", syncFromFirst);
+  first.tag.addEventListener("input", syncFromFirst);
+})();
+</script>
+</body>
+</html>
